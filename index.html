@@ -1,0 +1,549 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#07090e">
+<title>RIVA — فضای شخصی تو</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@300;400;500;600;700;800&family=Cormorant+Garamond:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#07090e;--surface:#10141c;--surface2:#161b25;
+  --line:rgba(226,198,145,.13);--line2:rgba(226,198,145,.3);
+  --gold:#d9b978;--gold-l:#f5e6c4;--gold-d:#9d7b45;
+  --emerald:#63d1bb;--rose:#e28b8b;
+  --text:#f3efe7;--muted:#8f95a3;
+  --grad:linear-gradient(135deg,#f7e9c8 0%,#dbbc7c 48%,#a98650 100%);
+  --card:linear-gradient(160deg,rgba(255,255,255,.055),rgba(255,255,255,.012) 60%),var(--surface);
+  --latin:'Cormorant Garamond',Georgia,serif;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{background:var(--bg)}
+body{margin:0;color:var(--text);font-family:'Vazirmatn',Tahoma,sans-serif;font-size:13px;line-height:1.8;min-height:100vh;padding-bottom:calc(110px + env(safe-area-inset-bottom))}
+body:before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background:
+  radial-gradient(90% 45% at 85% -5%,rgba(217,185,120,.14),transparent 70%),
+  radial-gradient(70% 40% at 0% 35%,rgba(48,96,112,.17),transparent 70%),
+  radial-gradient(80% 40% at 60% 110%,rgba(80,62,128,.14),transparent 70%),var(--bg)}
+button,input,textarea{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none;padding:0}
+button:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+svg.ic{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.wrap{max-width:520px;margin:auto;padding:14px 18px}
+
+/* header */
+.top{display:flex;align-items:center;justify-content:space-between;margin:4px 0 18px}
+.brandbox{direction:ltr;display:flex;align-items:center;gap:10px}
+.mark{width:40px;height:40px}
+.brand{font-family:var(--latin);font-size:25px;font-weight:700;letter-spacing:7px;line-height:1;background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+.brandbox small{display:block;font-size:8px;letter-spacing:3.2px;color:var(--muted);line-height:1.4;margin-top:3px}
+.iconbtn{width:42px;height:42px;border-radius:50%;border:1px solid var(--line);background:var(--card);display:grid;place-items:center;color:var(--gold)}
+
+/* cards */
+.card{background:var(--card);border:1px solid var(--line);border-radius:22px;box-shadow:0 18px 40px -22px rgba(0,0,0,.9),inset 0 1px 0 rgba(255,255,255,.045)}
+.pad{padding:18px}
+.hero{position:relative;overflow:hidden;padding:22px 20px 20px;border-radius:28px;border-color:var(--line2);background:linear-gradient(150deg,#1d2130 0%,#11151e 55%,#1a1712 100%)}
+.hero:before{content:"";position:absolute;left:-90px;top:-90px;width:270px;height:270px;border-radius:50%;border:1px solid rgba(217,185,120,.14);box-shadow:0 0 0 30px rgba(217,185,120,.025),0 0 0 62px rgba(217,185,120,.018)}
+.hero>*{position:relative}
+.date{display:inline-flex;align-items:center;gap:7px;font-size:11px;color:var(--gold)}
+.date:before{content:"";width:5px;height:5px;background:var(--gold);transform:rotate(45deg)}
+.hero h1{font-size:25px;font-weight:700;margin:8px 0 2px;line-height:1.6;overflow-wrap:anywhere}
+.herorow{display:flex;align-items:center;justify-content:space-between;gap:16px}
+.hero p{margin:0;color:#b4b7c0;font-size:12px}
+.ring{position:relative;width:96px;height:96px;flex:none}
+.ring svg{width:96px;height:96px;transform:rotate(-90deg)}
+.ring circle{fill:none;stroke-width:5}
+.ring .bgc{stroke:rgba(255,255,255,.07)}
+.ring .fg{stroke:url(#gold);stroke-linecap:round;stroke-dasharray:264;stroke-dashoffset:264;transition:stroke-dashoffset .8s cubic-bezier(.2,.8,.2,1)}
+.ring div{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.5}
+.ring b{font-size:19px}
+.ring small{font-size:9px;color:var(--muted)}
+
+.stats{display:grid;grid-template-columns:repeat(3,1fr);margin-top:12px;padding:12px 0}
+.stat{text-align:center;border-left:1px solid var(--line);line-height:1.6}
+.stat:last-child{border:0}
+.stat b{display:block;font-size:21px;font-weight:700;color:var(--gold-l)}
+.stat span{font-size:10px;color:var(--muted)}
+
+.section{display:flex;align-items:center;gap:12px;margin:28px 2px 13px}
+.section h2{font-size:15px;font-weight:700;margin:0;white-space:nowrap}
+.section:after{content:"";flex:1;height:1px;background:linear-gradient(to left,var(--line2),transparent)}
+.section button{order:2;font-size:11px;color:var(--gold)}
+
+.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:11px}
+.tile{position:relative;text-align:right;padding:16px;min-height:132px;display:flex;flex-direction:column;align-items:flex-start;justify-content:space-between;transition:transform .18s,border-color .18s;overflow:hidden}
+.tile:active{transform:scale(.965);border-color:var(--line2)}
+.tile b{display:block;font-size:13.5px;font-weight:700}
+.tile small{display:block;color:var(--muted);font-size:10.5px}
+.medal{width:44px;height:44px;border-radius:15px;display:grid;place-items:center;color:var(--gold);background:linear-gradient(145deg,rgba(217,185,120,.18),rgba(217,185,120,.03));border:1px solid rgba(217,185,120,.24);flex:none}
+.tile .arrow{position:absolute;left:14px;top:16px;color:var(--gold-d);width:17px;height:17px}
+
+.rail{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.mini{display:flex;flex-direction:column;align-items:center;gap:8px;font-size:10.5px;color:#c8cad1;transition:transform .18s}
+.mini .medal{width:60px;height:60px;border-radius:20px;background:var(--card);border-color:var(--line)}
+.mini:active{transform:scale(.93)}
+
+.quote{position:relative;padding:22px 20px;text-align:center;line-height:2.2;color:#d8d4ca;font-size:12.5px}
+.quote:before{content:"“";font-family:var(--latin);position:absolute;right:16px;top:2px;font-size:54px;color:var(--gold-d);opacity:.55;line-height:1}
+
+/* lists */
+.list{padding:4px 16px}
+.item{display:flex;align-items:center;gap:12px;padding:13px 0;border-bottom:1px solid var(--line)}
+.item:last-child{border:0}
+.check{width:26px;height:26px;border-radius:50%;border:1.5px solid #5b6070;display:grid;place-items:center;flex:none;color:transparent;transition:.2s}
+.check svg.ic{width:15px;height:15px;stroke-width:2.4}
+.check.done{background:var(--grad);border-color:transparent;color:#1b1408}
+.itemmain{flex:1;min-width:0}
+.itemmain b{display:block;font-size:12.5px;font-weight:600;overflow-wrap:anywhere;white-space:pre-wrap}
+.itemmain small{display:block;font-size:10.5px;color:var(--muted);overflow-wrap:anywhere}
+.item.done .itemmain b{text-decoration:line-through;color:var(--muted)}
+.del{min-width:34px;height:34px;border-radius:11px;display:grid;place-items:center;color:#656b7a;flex:none;font-size:10px}
+.del svg.ic{width:17px;height:17px}
+.del.sure{color:var(--rose);background:rgba(226,139,139,.12);padding:0 10px}
+.empty{text-align:center;padding:24px 8px;color:var(--muted);font-size:11.5px}
+.empty svg.ic{display:block;margin:0 auto 8px;width:30px;height:30px;color:var(--gold-d);stroke-width:1.2}
+
+/* forms */
+label{display:block;font-size:11px;color:#bcbfc8;margin-bottom:5px}
+.field{display:block;width:100%;background:rgba(0,0,0,.28);border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin-bottom:13px;outline:none;font-size:13px;transition:.2s;resize:vertical}
+.field:focus{border-color:var(--gold);box-shadow:0 0 0 3px rgba(217,185,120,.12)}
+.field::placeholder{color:#5e6473}
+.primary{display:inline-flex;align-items:center;justify-content:center;gap:8px;background:var(--grad);color:#1b1408;font-weight:800;font-size:12.5px;padding:12px 22px;border-radius:14px;box-shadow:0 10px 24px -12px rgba(217,185,120,.7),inset 0 1px 0 rgba(255,255,255,.6);transition:transform .15s}
+.primary:active{transform:scale(.97)}
+.primary svg.ic{width:17px;height:17px;stroke-width:2}
+.ghost{border:1px solid var(--line2);color:var(--gold-l);padding:9px 18px;border-radius:13px;font-size:11.5px;white-space:nowrap}
+.ghost.done{border-color:rgba(99,209,187,.35);color:var(--emerald);background:rgba(99,209,187,.08)}
+.wide{width:100%}
+.seg{display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:4px;border-radius:15px;background:rgba(0,0,0,.28);border:1px solid var(--line);margin-bottom:14px}
+.seg button{padding:8px;border-radius:11px;color:var(--muted);font-size:12px}
+.seg button.on{background:var(--surface2);color:var(--gold-l);box-shadow:inset 0 0 0 1px var(--line2)}
+
+/* page header */
+.page{display:none}
+.page.active{display:block;animation:in .35s ease}
+@keyframes in{from{opacity:0;transform:translateY(10px)}}
+.phead{margin:2px 2px 18px}
+.phead span{font-family:var(--latin);direction:ltr;display:block;text-align:right;color:var(--gold);letter-spacing:4px;font-size:12px}
+.phead h1{margin:0;font-size:23px}
+.phead p{margin:0;color:var(--muted);font-size:11.5px}
+
+.row{display:flex;align-items:center;gap:13px;padding:14px;margin-bottom:10px}
+.row .itemmain b{font-size:12.5px}
+.badge{display:inline-block;color:var(--gold-l);border:1px solid var(--line2);background:rgba(217,185,120,.08);padding:3px 11px;border-radius:30px;font-size:10px;white-space:nowrap}
+.bar{height:6px;border-radius:9px;background:rgba(255,255,255,.07);overflow:hidden;margin-top:12px}
+.bar i{display:block;height:100%;width:0;background:var(--grad);border-radius:9px;transition:width .8s}
+.big{font-size:30px;font-weight:700;color:var(--gold-l);line-height:1.5}
+
+.timerbox{position:relative;width:240px;height:240px;margin:6px auto 22px}
+.timerbox svg{width:240px;height:240px;transform:rotate(-90deg)}
+.timerbox circle{fill:none}
+.timerbox .ticks{stroke:rgba(217,185,120,.25);stroke-width:7;stroke-dasharray:1 8.47}
+.timerbox .bgc{stroke:rgba(255,255,255,.06);stroke-width:4}
+.timerbox .fg{stroke:url(#gold);stroke-width:4;stroke-linecap:round;stroke-dasharray:628.3;transition:stroke-dashoffset .5s linear}
+.timerbox div{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
+#timer{font-family:var(--latin);font-size:64px;font-weight:600;direction:ltr;line-height:1.2;font-variant-numeric:tabular-nums lining-nums}
+.actions{display:flex;justify-content:center;gap:10px}
+
+.balance{text-align:center;border-color:var(--line2);margin-bottom:12px}
+.split{display:grid;grid-template-columns:1fr 1fr;margin-top:12px;border-top:1px solid var(--line);padding-top:12px}
+.split div+div{border-right:1px solid var(--line)}
+.split b{display:block;font-size:14px}
+.split small,.balance>small{color:var(--muted);font-size:10px}
+.in{color:var(--emerald)}.out{color:var(--rose)}
+
+.avatar{width:92px;height:92px;border-radius:50%;margin:0 auto 10px;display:grid;place-items:center;background:var(--grad);padding:2px}
+.avatar span{width:100%;height:100%;border-radius:50%;background:var(--surface);display:grid;place-items:center;font-size:34px;font-weight:700;color:var(--gold-l)}
+
+/* nav */
+.nav{position:fixed;z-index:10;left:14px;right:14px;bottom:calc(12px + env(safe-area-inset-bottom));max-width:484px;margin:auto;display:grid;grid-template-columns:repeat(5,1fr);padding:8px 6px;border-radius:26px;background:rgba(17,21,29,.9);backdrop-filter:blur(22px);-webkit-backdrop-filter:blur(22px);border:1px solid var(--line);box-shadow:0 18px 44px -10px #000}
+.nav button{display:flex;flex-direction:column;align-items:center;gap:3px;color:#737988;font-size:10px;padding:5px 0;border-radius:18px;transition:.25s}
+.nav button.active{color:var(--gold-l);background:linear-gradient(180deg,rgba(217,185,120,.16),rgba(217,185,120,.03))}
+
+/* welcome */
+.welcome{position:fixed;inset:0;z-index:30;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:28px;text-align:center;background:radial-gradient(90% 55% at 50% 32%,#231f19,#07090e 70%);transition:opacity .5s,visibility .5s}
+.welcome.hide{opacity:0;visibility:hidden}
+.welcome .mark{width:132px;height:132px;margin-bottom:22px;animation:float 5s ease-in-out infinite}
+@keyframes float{50%{transform:translateY(-8px)}}
+.welcome .brand{font-size:46px;letter-spacing:15px;padding-left:15px;direction:ltr}
+.welcome h2{font-size:18px;margin:26px 0 4px}
+.welcome p{color:var(--muted);margin:0 0 30px;font-size:12px}
+.welcome .primary{width:100%;max-width:280px;padding:15px}
+
+.toast{position:fixed;top:calc(14px + env(safe-area-inset-top));left:50%;transform:translate(-50%,-20px);z-index:50;width:max-content;max-width:90%;background:var(--surface2);border:1px solid var(--line2);border-radius:30px;padding:9px 20px;font-size:12px;box-shadow:0 14px 34px #000a;opacity:0;pointer-events:none;transition:.3s}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+<defs>
+<linearGradient id="gold" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f7e9c8"/><stop offset=".5" stop-color="#d9b978"/><stop offset="1" stop-color="#9d7b45"/></linearGradient>
+</defs>
+<symbol id="i-home" viewBox="0 0 24 24"><path d="M4 11l8-7 8 7v8a1 1 0 01-1 1h-4v-6H9v6H5a1 1 0 01-1-1z"/></symbol>
+<symbol id="i-cal" viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="15" rx="4"/><path d="M8 3v4M16 3v4M4 10h16M9 15l2 2 4-4"/></symbol>
+<symbol id="i-cup" viewBox="0 0 24 24"><path d="M7 4h10v5a5 5 0 01-10 0zM7 6H4c0 3 1.500 4.500 3.500 4.500M17 6h3c0 3-1.500 4.500-3.500 4.500M12 14v3M8 20h8M10 17h4v3h-4z"/></symbol>
+<symbol id="i-chart" viewBox="0 0 24 24"><path d="M4 19h16M6 15l4-5 3 3 5-7M15 6h3v3"/></symbol>
+<symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4.500 20c1-4 4-5.500 7.500-5.500s6.500 1.500 7.500 5.500"/></symbol>
+<symbol id="i-time" viewBox="0 0 24 24"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l3 2M9 2h6"/></symbol>
+<symbol id="i-target" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/></symbol>
+<symbol id="i-leaf" viewBox="0 0 24 24"><path d="M5 19C5 10 11 4 20 4c0 10-6 15-13 14M4 21c2-5 5-8 10-11"/></symbol>
+<symbol id="i-wallet" viewBox="0 0 24 24"><path d="M4 7a2 2 0 012-2h11v4M4 7v10a3 3 0 003 3h13V9H6a2 2 0 01-2-2zM16 14.500h.010"/></symbol>
+<symbol id="i-book" viewBox="0 0 24 24"><path d="M6 3h13v18H6a2 2 0 01-2-2V5a2 2 0 012-2zM4 19a2 2 0 012-2h13M9 7h6"/></symbol>
+<symbol id="i-globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c5 5 5 13 0 18-5-5-5-13 0-18"/></symbol>
+<symbol id="i-bell" viewBox="0 0 24 24"><path d="M6 16V11a6 6 0 0112 0v5l2 2H4zM10 21h4"/></symbol>
+<symbol id="i-mind" viewBox="0 0 24 24"><path d="M12 3l2.200 6.800L21 12l-6.800 2.200L12 21l-2.200-6.800L3 12l6.800-2.200z"/></symbol>
+<symbol id="i-walk" viewBox="0 0 24 24"><path d="M3 13h4l2-7 5 13 2-6h5"/></symbol>
+<symbol id="i-pen" viewBox="0 0 24 24"><path d="M4 20l1-4L16 5a2.100 2.100 0 013 3L8 19zM14 7l3 3"/></symbol>
+<symbol id="i-drop" viewBox="0 0 24 24"><path d="M12 3c4 5 6 8 6 11a6 6 0 01-12 0c0-3 2-6 6-11z"/></symbol>
+<symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+<symbol id="i-check" viewBox="0 0 24 24"><path d="M5 13l4 4L19 7"/></symbol>
+<symbol id="i-trash" viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></symbol>
+<symbol id="i-arrow" viewBox="0 0 24 24"><path d="M17 17L7 7M7 16V7h9"/></symbol>
+<symbol id="logo" viewBox="0 0 100 100"><circle cx="50" cy="50" r="47" fill="none" stroke="url(#gold)" stroke-width="1.500"/><circle cx="50" cy="50" r="40" fill="none" stroke="url(#gold)" stroke-width=".600" stroke-dasharray="1.500 4"/><path d="M50 18L76 50 50 82 24 50z" fill="none" stroke="url(#gold)" stroke-width="2.200"/><path d="M50 32L64 50 50 68 36 50z" fill="url(#gold)"/></symbol>
+</svg>
+
+<div class="welcome hide" id="welcome">
+  <svg class="mark"><use href="#logo"/></svg>
+  <div class="brand">RIVA</div>
+  <h2>به فضای رشدت خوش اومدی</h2>
+  <p>هر روز، یک قدم به نسخه بهتر خودت نزدیک‌تر شو.</p>
+  <button class="primary" onclick="enterApp()">شروع تجربه RIVA</button>
+</div>
+<div class="toast" id="toast" role="status"></div>
+
+<div class="wrap">
+<header class="top">
+  <div class="brandbox"><svg class="mark"><use href="#logo"/></svg><div><div class="brand">RIVA</div><small>PERSONAL GROWTH</small></div></div>
+  <button class="iconbtn" aria-label="اعلان‌ها" onclick="toast('اعلان‌ها به‌زودی فعال می‌شوند')"><svg class="ic"><use href="#i-bell"/></svg></button>
+</header>
+
+<section class="page active" id="home">
+  <div class="hero card">
+    <div class="date" id="today">امروز</div>
+    <h1>سلام، <span id="username">دوست من</span></h1>
+    <div class="herorow">
+      <p>امروز فرصت تازه‌ای برای ساختن یک روز خوبه. آماده‌ای؟</p>
+      <div class="ring"><svg viewBox="0 0 96 96"><circle class="bgc" cx="48" cy="48" r="42"/><circle class="fg" id="ring" cx="48" cy="48" r="42"/></svg><div><b id="percent">۰٪</b><small>کارها</small></div></div>
+    </div>
+  </div>
+  <div class="stats card">
+    <div class="stat"><b id="taskCount">۰</b><span>کار باز</span></div>
+    <div class="stat"><b id="xpCount">۰</b><span>امتیاز XP</span></div>
+    <div class="stat"><b id="level">۱</b><span>سطح فعلی</span></div>
+  </div>
+
+  <div class="section"><h2>دسترسی سریع</h2></div>
+  <div class="grid">
+    <button class="tile card" onclick="showPage('planner')"><span class="medal"><svg class="ic"><use href="#i-cal"/></svg></span><svg class="ic arrow"><use href="#i-arrow"/></svg><span><b>برنامه‌ریزی</b><small>روزت رو مدیریت کن</small></span></button>
+    <button class="tile card" onclick="showPage('club')"><span class="medal"><svg class="ic"><use href="#i-cup"/></svg></span><svg class="ic arrow"><use href="#i-arrow"/></svg><span><b>باشگاه RIVA</b><small>تمرین و چالش روزانه</small></span></button>
+    <button class="tile card" onclick="showPage('focus')"><span class="medal"><svg class="ic"><use href="#i-time"/></svg></span><svg class="ic arrow"><use href="#i-arrow"/></svg><span><b>حالت تمرکز</b><small>زمان مخصوص خودت</small></span></button>
+    <button class="tile card" onclick="showPage('goals')"><span class="medal"><svg class="ic"><use href="#i-target"/></svg></span><svg class="ic arrow"><use href="#i-arrow"/></svg><span><b>اهداف من</b><small>قدم‌های بزرگ‌تر</small></span></button>
+  </div>
+
+  <div class="section"><h2>همه امکانات</h2></div>
+  <div class="rail">
+    <button class="mini" onclick="showPage('habits')"><span class="medal"><svg class="ic"><use href="#i-leaf"/></svg></span>عادت‌ها</button>
+    <button class="mini" onclick="showPage('finance')"><span class="medal"><svg class="ic"><use href="#i-wallet"/></svg></span>مالی</button>
+    <button class="mini" onclick="showPage('journal')"><span class="medal"><svg class="ic"><use href="#i-book"/></svg></span>دفترچه</button>
+    <button class="mini" onclick="showPage('social')"><span class="medal"><svg class="ic"><use href="#i-globe"/></svg></span>جامعه</button>
+  </div>
+
+  <div class="section"><h2>برنامه امروز</h2><button onclick="showPage('planner')">مشاهده همه</button></div>
+  <div class="card list" id="homeTasks"></div>
+
+  <div class="section"><h2>پیام امروز RIVA</h2></div>
+  <div class="card quote">لازم نیست همه‌چیز رو یک‌روزه تغییر بدی. فقط یک قدم کوچیک بردار؛ استمرار از انگیزه قوی‌تره.</div>
+</section>
+
+<section class="page" id="planner">
+  <div class="phead"><span>PLANNER</span><h1>برنامه‌ریزی من</h1><p>کارهای مهمت رو بنویس و یکی‌یکی تیک بزن.</p></div>
+  <div class="card pad">
+    <label for="taskTitle">عنوان کار</label><input class="field" id="taskTitle" maxlength="140" placeholder="مثلاً مطالعه ریاضی">
+    <label for="taskDue">زمان یا توضیح</label><input class="field" id="taskDue" maxlength="40" placeholder="مثلاً ۱۷:۰۰">
+    <button class="primary wide" onclick="addItem('task','taskTitle','taskDue')"><svg class="ic"><use href="#i-plus"/></svg>افزودن کار</button>
+  </div>
+  <div class="section"><h2>فهرست کارها</h2></div>
+  <div class="card list" id="taskList"></div>
+</section>
+
+<section class="page" id="club">
+  <div class="phead"><span>THE CLUB</span><h1>باشگاه RIVA</h1><p>تمرین‌های ذهن، بدن، یادگیری و آرامش</p></div>
+  <div class="hero card"><div class="date">امتیاز امروز</div><div class="big"><span id="clubXp">۰</span> XP</div><p>نسخه قوی‌تر تو، از همین‌جا شروع می‌شه.</p></div>
+  <div class="section"><h2>تمرین‌های روزانه</h2></div>
+  <div id="clubList"></div>
+  <div class="section"><h2>چالش هفتگی</h2></div>
+  <div class="card pad"><b>۷ روز برای خودت</b><p style="color:var(--muted);font-size:11px;margin:4px 0 10px">هر روز حداقل یک تمرین انجام بده و استمرار بساز.</p><span class="badge">+۱۰۰ XP پاداش تکمیل</span></div>
+</section>
+
+<section class="page" id="goals">
+  <div class="phead"><span>GOALS</span><h1>اهداف من</h1><p>قدم‌های بزرگ‌تر از همین‌جا شروع می‌شن.</p></div>
+  <div class="card pad"><label for="goalTitle">هدف جدید</label><input class="field" id="goalTitle" maxlength="140" placeholder="مثلاً یادگیری زبان"><button class="primary wide" onclick="addItem('goal','goalTitle')"><svg class="ic"><use href="#i-plus"/></svg>ثبت هدف</button></div>
+  <div class="section"><h2>مسیرهای من</h2></div>
+  <div class="card list" id="goalList"></div>
+</section>
+
+<section class="page" id="habits">
+  <div class="phead"><span>HABITS</span><h1>عادت‌های من</h1><p>استمرار، آرام و پیوسته.</p></div>
+  <div class="card pad"><label for="habitTitle">عادت جدید</label><input class="field" id="habitTitle" maxlength="140" placeholder="مثلاً نوشیدن آب"><button class="primary wide" onclick="addItem('habit','habitTitle')"><svg class="ic"><use href="#i-plus"/></svg>افزودن عادت</button></div>
+  <div class="section"><h2>فهرست عادت‌ها</h2></div>
+  <div class="card list" id="habitList"></div>
+</section>
+
+<section class="page" id="focus">
+  <div class="phead"><span>FOCUS</span><h1>حالت تمرکز</h1><p>یک کار رو انتخاب کن و فقط روی همون تمرکز کن.</p></div>
+  <div class="card pad" style="padding-block:26px">
+    <div class="timerbox"><svg viewBox="0 0 240 240"><circle class="ticks" cx="120" cy="120" r="113"/><circle class="bgc" cx="120" cy="120" r="100"/><circle class="fg" id="timerRing" cx="120" cy="120" r="100"/></svg><div><span id="timer">25:00</span><small style="color:var(--muted)">جلسه ۲۵ دقیقه‌ای</small></div></div>
+    <div class="actions"><button class="primary" id="timerBtn" onclick="toggleTimer()">شروع تمرکز</button><button class="ghost" onclick="resetTimer()">بازنشانی</button></div>
+  </div>
+  <div class="section"><h2>پیشنهاد RIVA</h2></div>
+  <div class="card quote">اعلان‌های مزاحم رو خاموش کن، یک هدف مشخص انتخاب کن و شروع کن.</div>
+</section>
+
+<section class="page" id="finance">
+  <div class="phead"><span>FINANCE</span><h1>مدیریت مالی</h1><p>درآمد و هزینه‌هات، شفاف و مرتب.</p></div>
+  <div class="card pad balance"><small>تراز فعلی</small><div class="big" id="balance">۰</div><small>تومان</small><div class="split"><div><small>درآمد</small><b class="in" id="income">۰</b></div><div><small>هزینه</small><b class="out" id="expense">۰</b></div></div></div>
+  <div class="card pad">
+    <div class="seg" id="moneyType"><button class="on" data-v="expense">هزینه</button><button data-v="income">درآمد</button></div>
+    <label for="moneyTitle">عنوان تراکنش</label><input class="field" id="moneyTitle" maxlength="140" placeholder="مثلاً خرید کتاب">
+    <label for="moneyAmount">مبلغ (تومان)</label><input class="field" id="moneyAmount" inputmode="numeric" placeholder="۱۲۰٬۰۰۰">
+    <button class="primary wide" onclick="addMoney()"><svg class="ic"><use href="#i-plus"/></svg>ثبت تراکنش</button>
+  </div>
+  <div class="section"><h2>تراکنش‌ها</h2></div>
+  <div class="card list" id="moneyList"></div>
+</section>
+
+<section class="page" id="journal">
+  <div class="phead"><span>JOURNAL</span><h1>دفترچه شخصی</h1><p>یادداشت‌ها و ایده‌هات، فقط برای خودت.</p></div>
+  <div class="card pad"><label for="noteTitle">یادداشت تازه</label><textarea class="field" id="noteTitle" rows="5" maxlength="3500" placeholder="هر چیزی که دوست داری اینجا بنویس..."></textarea><button class="primary wide" onclick="addItem('note','noteTitle')">ذخیره یادداشت</button></div>
+  <div class="section"><h2>یادداشت‌های من</h2></div>
+  <div class="card list" id="noteList"></div>
+</section>
+
+<section class="page" id="social">
+  <div class="phead"><span>TOGETHER</span><h1>جامعه RIVA</h1><p>رشد در کنار هم</p></div>
+  <div class="hero card"><p style="line-height:2.2">چالش‌های دوستانه، گروه‌های هدف، جدول رتبه‌بندی و همراهی با دوستان در نسخه آنلاین اجتماعی فعال می‌شوند.</p><div style="margin-top:12px"><span class="badge">به‌زودی</span></div></div>
+  <div class="section"><h2>چالش‌های پیشنهادی</h2></div>
+  <div class="card row"><span class="medal"><svg class="ic"><use href="#i-book"/></svg></span><div class="itemmain"><b>چالش مطالعه ۷ روزه</b><small>هر روز ۲۰ دقیقه مطالعه</small></div><span class="badge">+۱۰۰ XP</span></div>
+  <div class="card row"><span class="medal"><svg class="ic"><use href="#i-drop"/></svg></span><div class="itemmain"><b>عادت آب خوردن</b><small>یادآوری و ثبت روزانه</small></div><span class="badge">+۵۰ XP</span></div>
+</section>
+
+<section class="page" id="reports">
+  <div class="phead"><span>INSIGHTS</span><h1>گزارش عملکرد</h1><p>مسیر پیشرفت تو در یک نگاه.</p></div>
+  <div class="hero card"><div class="date">سطح <span id="reportLevel">۱</span></div><div class="big"><span id="reportXp">۰</span> XP</div><p><span id="toNext">۲۰۰</span> امتیاز تا سطح بعد</p><div class="bar"><i id="levelbar"></i></div></div>
+  <div class="stats card"><div class="stat"><b id="reportTasks">۰</b><span>کار تکمیل‌شده</span></div><div class="stat"><b id="reportHabits">۰</b><span>عادت فعال</span></div><div class="stat"><b id="reportGoals">۰</b><span>هدف ثبت‌شده</span></div></div>
+  <div class="section"><h2>امتیاز ۷ روز اخیر</h2></div>
+  <div class="card pad" id="week" style="display:grid;grid-template-columns:repeat(7,1fr);gap:8px;height:170px;direction:rtl"></div>
+</section>
+
+<section class="page" id="profile">
+  <div class="phead"><span>MY SPACE</span><h1>پروفایل من</h1></div>
+  <div class="hero card" style="text-align:center"><div class="avatar"><span id="initial">R</span></div><h2 id="profileName" style="margin:0 0 6px">دوست RIVA</h2><span class="badge">سطح <span id="profileLevel">۱</span></span><p style="margin-top:10px">سفر رشد شخصی تو از اینجا شروع شده.</p></div>
+  <div class="section"><h2>درباره برنامه</h2></div>
+  <div class="card list">
+    <div class="item"><div class="itemmain"><b>تم ظاهری</b><small>Midnight &amp; Champagne Gold</small></div></div>
+    <div class="item"><div class="itemmain"><b>حریم خصوصی</b><small>اطلاعات شخصی فقط برای حساب خودت</small></div></div>
+    <div class="item"><div class="itemmain"><b>نسخه برنامه</b><small>RIVA Preview 1.1</small></div></div>
+  </div>
+</section>
+</div>
+
+<nav class="nav">
+  <button class="active" data-p="home" onclick="showPage('home')"><svg class="ic"><use href="#i-home"/></svg>خانه</button>
+  <button data-p="planner" onclick="showPage('planner')"><svg class="ic"><use href="#i-cal"/></svg>برنامه</button>
+  <button data-p="club" onclick="showPage('club')"><svg class="ic"><use href="#i-cup"/></svg>باشگاه</button>
+  <button data-p="reports" onclick="showPage('reports')"><svg class="ic"><use href="#i-chart"/></svg>رشد</button>
+  <button data-p="profile" onclick="showPage('profile')"><svg class="ic"><use href="#i-user"/></svg>من</button>
+</nav>
+
+<script>
+const tg=window.Telegram?.WebApp;
+const $=id=>document.getElementById(id);
+const icon=n=>'<svg class="ic"><use href="#i-'+n+'"/></svg>';
+let items=[],logs=[],totalXp=0,moneyKind='expense';
+const store={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
+
+function setName(n){$('username').textContent=n;$('profileName').textContent=n;$('initial').textContent=Array.from(n)[0]||'R'}
+if(tg){
+  tg.ready();tg.expand();
+  try{tg.setHeaderColor('#07090e');tg.setBackgroundColor('#07090e');tg.setBottomBarColor&&tg.setBottomBarColor('#07090e')}catch(e){}
+  try{tg.BackButton.onClick(()=>showPage('home'))}catch(e){}
+  if(tg.initDataUnsafe?.user?.first_name)setName(tg.initDataUnsafe.user.first_name);
+}
+function haptic(type){try{type?tg.HapticFeedback.notificationOccurred(type):tg.HapticFeedback.selectionChanged()}catch(e){}}
+
+$('today').textContent=new Date().toLocaleDateString('fa-IR-u-ca-persian',{weekday:'long',day:'numeric',month:'long'});
+if(!store.get('riva_seen'))$('welcome').classList.remove('hide');
+function enterApp(){$('welcome').classList.add('hide');store.set('riva_seen','1');haptic()}
+
+let toastT;
+function toast(t){const e=$('toast');e.textContent=t;e.classList.add('show');clearTimeout(toastT);toastT=setTimeout(()=>e.classList.remove('show'),2400)}
+
+function showPage(id){
+  document.querySelectorAll('.page').forEach(p=>p.classList.toggle('active',p.id===id));
+  document.querySelectorAll('.nav button').forEach(b=>b.classList.toggle('active',b.dataset.p===id));
+  try{id==='home'?tg.BackButton.hide():tg.BackButton.show()}catch(e){}
+  haptic();window.scrollTo(0,0);
+}
+
+/* ذخیره‌سازی بدون سرور: Telegram CloudStorage، و بیرون از تلگرام localStorage */
+const cloud=tg?.initData&&tg.isVersionAtLeast?.('6.9')?tg.CloudStorage:null;
+const call=(m,...a)=>new Promise((ok,no)=>{const t=setTimeout(()=>no(Error('فضای ابری تلگرام جواب نداد')),10000);cloud[m](...a,(e,r)=>{clearTimeout(t);e?no(Error('ذخیره‌سازی انجام نشد')):ok(r)})});
+const db={
+  async keys(){if(cloud)return call('getKeys');try{return Object.keys(localStorage).filter(k=>k.startsWith('riva:')).map(k=>k.slice(5))}catch(e){return[]}},
+  async many(keys){const out={};if(cloud){for(let i=0;i<keys.length;i+=100)Object.assign(out,await call('getItems',keys.slice(i,i+100)))}else keys.forEach(k=>out[k]=store.get('riva:'+k));return out},
+  async set(k,v){const s=JSON.stringify(v);if(cloud){if(s.length>4096)throw Error('متن خیلی طولانیه');await call('setItem',k,s)}else{try{localStorage.setItem('riva:'+k,s)}catch(e){throw Error('حافظه در دسترس نیست')}}},
+  async del(k){if(cloud)await call('removeItem',k);else{try{localStorage.removeItem('riva:'+k)}catch(e){}}}
+};
+const days={};
+function buildLogs(){
+  logs=[];
+  Object.entries(days).forEach(([day,d])=>{
+    d.club.forEach(title=>logs.push({category:'club',title,day,xp:30}));
+    logs.push({category:'other',title:'',day,xp:d.xp-d.club.length*30});
+  });
+}
+async function load(){
+  try{
+    const week=[0,1,2,3,4,5,6].map(utcDay);
+    const all=await db.keys();
+    const wanted=all.filter(k=>k.startsWith('i_')||k==='xp'||(k.startsWith('d_')&&week.includes(k.slice(2))));
+    const data=wanted.length?await db.many(wanted):{};
+    items=[];
+    for(const[k,v]of Object.entries(data)){
+      if(!v)continue;const o=JSON.parse(v);
+      if(k==='xp')totalXp=o;else if(k.startsWith('d_'))days[k.slice(2)]=o;else items.push(o);
+    }
+    items.sort((a,b)=>b.id-a.id);buildLogs();render();
+  }catch(e){toast(e.message)}
+}
+async function addXp(xp,club){
+  const day=utcDay(),d=days[day]||{xp:0,club:[]};
+  const next={xp:d.xp+xp,club:club?[...d.club,club]:d.club};
+  await db.set('d_'+day,next);days[day]=next;
+  await db.set('xp',totalXp+xp);totalXp+=xp;buildLogs();
+}
+
+const fa=n=>Number(n||0).toLocaleString('fa-IR');
+const esc=s=>String(s||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const empty=(ic,t)=>'<div class="empty">'+icon(ic)+t+'</div>';
+const delBtn=id=>`<button class="del" aria-label="حذف" onclick="removeItem(this,${id})">${icon('trash')}</button>`;
+
+function renderList(id,kind,ic,msg,limit){
+  let arr=items.filter(x=>x.kind===kind);
+  if(limit)arr=arr.filter(x=>!x.done).slice(0,limit);
+  $(id).innerHTML=arr.length?arr.map(x=>{
+    const note=kind==='note';
+    const sub=note?new Date(x.created_at.replace(' ','T')+'Z').toLocaleDateString('fa-IR'):(x.due||x.detail||'');
+    return `<div class="item ${x.done?'done':''}">${note?'':`<button class="check ${x.done?'done':''}" aria-label="انجام شد" onclick="toggleItem(${x.id})">${icon('check')}</button>`}<div class="itemmain"><b>${esc(note?(x.detail||x.title):x.title)}</b>${sub?`<small>${esc(sub)}</small>`:''}</div>${limit?'':delBtn(x.id)}</div>`;
+  }).join(''):empty(ic,msg);
+}
+
+const clubs=[['mind','تمرین تمرکز','۱۰ دقیقه · ذهن'],['book','مطالعه آزاد','۲۰ دقیقه · یادگیری'],['walk','تحرک و پیاده‌روی','۱۵ دقیقه · بدن'],['leaf','تنفس آرامش‌بخش','۵ دقیقه · آرامش'],['pen','ثبت سه نکته مثبت','۵ دقیقه · خودشناسی']];
+const utcDay=(back=0)=>new Date(Date.now()-back*864e5).toISOString().slice(0,10);
+function renderClub(){
+  const done=new Set(logs.filter(l=>l.category==='club'&&l.day===utcDay()).map(l=>l.title));
+  $('clubList').innerHTML=clubs.map(([ic,t,s],i)=>`<div class="card row"><span class="medal">${icon(ic)}</span><div class="itemmain"><b>${t}</b><small>${s}</small></div><button class="ghost ${done.has(t)?'done':''}" ${done.has(t)?'disabled':''} onclick="completeClub(this,${i})">${done.has(t)?'انجام شد ✓':'انجام دادم'}</button></div>`).join('');
+}
+
+function render(){
+  renderList('taskList','task','cal','هنوز کاری ثبت نشده است.');
+  renderList('homeTasks','task','cal','کار بازی نداری؛ از برنامه‌ریزی یکی اضافه کن.',4);
+  renderList('goalList','goal','target','اولین هدفت رو ثبت کن.');
+  renderList('habitList','habit','leaf','اولین عادتت رو اضافه کن.');
+  renderList('noteList','note','book','دفترچه‌ات هنوز خالیه.');
+  renderClub();
+
+  const ms=items.filter(x=>x.kind==='income'||x.kind==='expense');
+  const sum=k=>ms.filter(x=>x.kind===k).reduce((a,x)=>a+x.amount,0);
+  $('moneyList').innerHTML=ms.length?ms.map(x=>`<div class="item"><div class="itemmain"><b>${esc(x.title)}</b><small>${x.kind==='income'?'درآمد':'هزینه'}</small></div><b class="${x.kind==='income'?'in':'out'}" dir="ltr">${x.kind==='income'?'+':'−'} ${fa(x.amount)}</b>${delBtn(x.id)}</div>`).join(''):empty('wallet','هنوز تراکنشی ثبت نشده است.');
+  $('income').textContent=fa(sum('income'));$('expense').textContent=fa(sum('expense'));
+  const bal=sum('income')-sum('expense');$('balance').innerHTML='<bdi dir="ltr">'+(bal<0?'−':'')+fa(Math.abs(bal))+'</bdi>';
+
+  const tasks=items.filter(x=>x.kind==='task'),done=tasks.filter(x=>x.done).length;
+  const pct=tasks.length?Math.round(done/tasks.length*100):0;
+  $('percent').textContent=fa(pct)+'٪';$('ring').style.strokeDashoffset=264-264*pct/100;
+  $('taskCount').textContent=fa(tasks.length-done);
+  const level=Math.floor(totalXp/200)+1,inLevel=totalXp%200;
+  ['level','reportLevel','profileLevel'].forEach(i=>$(i).textContent=fa(level));
+  $('xpCount').textContent=$('reportXp').textContent=fa(totalXp);
+  $('toNext').textContent=fa(200-inLevel);$('levelbar').style.width=inLevel/2+'%';
+  $('clubXp').textContent=fa(logs.filter(l=>l.day===utcDay()).reduce((a,l)=>a+l.xp,0));
+  $('reportTasks').textContent=fa(done);
+  $('reportHabits').textContent=fa(items.filter(x=>x.kind==='habit').length);
+  $('reportGoals').textContent=fa(items.filter(x=>x.kind==='goal').length);
+
+  const days=[6,5,4,3,2,1,0].map(b=>({d:new Date(Date.now()-b*864e5),xp:logs.filter(l=>l.day===utcDay(b)).reduce((a,l)=>a+l.xp,0)}));
+  const max=Math.max(100,...days.map(x=>x.xp));
+  $('week').innerHTML=days.map(x=>`<div style="display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:5px;font-size:9px;color:var(--muted)">${x.xp?fa(x.xp):''}<i style="width:100%;max-width:22px;border-radius:8px;height:${Math.max(4,x.xp/max*90)}px;background:${x.xp?'var(--grad)':'rgba(255,255,255,.08)'}"></i>${x.d.toLocaleDateString('fa-IR',{weekday:'narrow'})}</div>`).join('');
+}
+
+let busy=true;load().finally(()=>busy=false);
+async function act(fn,msg){
+  if(busy)return;busy=true;
+  try{await fn();render();if(msg){toast(msg);haptic('success')}else haptic()}
+  catch(e){toast(e.message);haptic('error')}
+  finally{busy=false}
+}
+
+function addItem(kind,titleId,dueId){
+  const t=$(titleId),v=t.value.trim();
+  if(!v)return toast('عنوان را وارد کن');
+  act(async()=>{
+    await create({kind,title:v.slice(0,140),detail:kind==='note'?v:'',due:dueId?$(dueId).value:''});
+    t.value='';if(dueId)$(dueId).value='';
+  },'با موفقیت ذخیره شد');
+}
+const toLatin=s=>s.replace(/[۰-۹]/g,d=>'۰۱۲۳۴۵۶۷۸۹'.indexOf(d)).replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/[^\d]/g,'');
+$('moneyAmount').addEventListener('input',e=>{const n=toLatin(e.target.value);e.target.value=n?fa(n):''});
+$('moneyType').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;moneyKind=b.dataset.v;[...b.parentNode.children].forEach(x=>x.classList.toggle('on',x===b));haptic()});
+function addMoney(){
+  const title=$('moneyTitle').value.trim(),amount=Number(toLatin($('moneyAmount').value));
+  if(!title||!amount)return toast('عنوان و مبلغ را وارد کن');
+  act(async()=>{await create({kind:moneyKind,title,amount});$('moneyTitle').value='';$('moneyAmount').value=''},'تراکنش ثبت شد');
+}
+async function create(data){
+  const id=Math.max(Date.now(),...items.map(x=>x.id+1));
+  const item={id,detail:'',due:'',amount:0,done:0,created_at:new Date().toISOString().slice(0,19).replace('T',' '),...data};
+  await db.set('i_'+id,item);items.unshift(item);
+}
+function toggleItem(id){act(async()=>{
+  const x=items.find(i=>i.id===id);if(!x)return;
+  const next={...x,done:x.done?0:1},first=next.done&&!x.rewarded;
+  if(first)next.rewarded=1;
+  await db.set('i_'+id,next);Object.assign(x,next);
+  if(first)await addXp(20);
+})}
+function removeItem(btn,id){
+  if(!btn.classList.contains('sure')){
+    btn.classList.add('sure');btn.textContent='حذف؟';haptic();
+    setTimeout(()=>{btn.classList.remove('sure');btn.innerHTML=icon('trash')},2500);return;
+  }
+  act(async()=>{await db.del('i_'+id);items=items.filter(x=>x.id!==id)},'حذف شد');
+}
+function completeClub(btn,i){btn.disabled=true;act(()=>addXp(30,clubs[i][1]),'آفرین! ۳۰ امتیاز گرفتی')}
+
+const DURATION=1500;let left=DURATION,endAt=0,tick=null;
+function paintTimer(){
+  $('timer').textContent=String(Math.floor(left/60)).padStart(2,'0')+':'+String(left%60).padStart(2,'0');
+  $('timerRing').style.strokeDashoffset=628.3*(1-left/DURATION);
+}
+function stopTick(){clearInterval(tick);tick=null}
+function toggleTimer(){
+  const b=$('timerBtn');haptic();
+  if(tick){stopTick();b.textContent='ادامه تمرکز';return}
+  if(left<=0)left=DURATION;
+  endAt=Date.now()+left*1000;b.textContent='توقف';paintTimer();
+  tick=setInterval(()=>{
+    left=Math.max(0,Math.round((endAt-Date.now())/1000));paintTimer();
+    if(!left){stopTick();b.textContent='شروع دوباره';toast('جلسه تمرکزت تموم شد! عالی بودی');haptic('success')}
+  },500);
+}
+function resetTimer(){stopTick();left=DURATION;paintTimer();$('timerBtn').textContent='شروع تمرکز'}
+
+paintTimer();render();
+</script>
+</body>
+</html>
