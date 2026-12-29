@@ -491,6 +491,26 @@ body:before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;bac
 .q>em{margin-right:auto;width:8px;height:8px;border-left:2px solid var(--muted);border-bottom:2px solid var(--muted);transform:rotate(45deg)}
 .quest .primary{width:100%;margin-top:8px}
 .quest .won{text-align:center;color:var(--gold-l);font-size:13px;padding-top:10px;border-top:1px solid var(--line2)}
+
+.coachcard{display:flex;align-items:center;gap:12px;width:100%;text-align:right;padding:14px;margin-top:12px}
+.coachcard b{display:block;font-size:17px;color:var(--gold-l)}.coachcard small{color:var(--muted);font-size:12px}
+.coachcard em{margin-right:auto;width:9px;height:9px;border-left:2px solid var(--muted);border-bottom:2px solid var(--muted);transform:rotate(45deg)}
+.chips{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.chips button{padding:11px 4px;border-radius:16px;border:1px solid var(--line2);font-size:13px}
+.chips button.sel{background:linear-gradient(160deg,#f3dba6,#c99a55);color:#2a1d08;border-color:transparent}
+.ex{display:flex;gap:12px;padding:12px 0;border-top:1px solid var(--line2)}.ex:first-child{border:0}
+.ex i{width:30px;height:30px;flex:none;border-radius:11px;display:grid;place-items:center;font-style:normal;border:1px solid var(--line2);color:var(--gold-l)}
+.ex b{display:block;font-size:14px}.ex small{color:var(--muted);font-size:12px;line-height:1.9;display:block}
+.fig{display:block;width:100%;aspect-ratio:4/3;border-radius:22px;background:radial-gradient(70% 70% at 50% 55%,rgba(217,185,120,.14),transparent);border:1px solid var(--line2)}
+.figname{text-align:center;margin:8px 0 6px;font-weight:700}.figname small{color:var(--muted);font-weight:400}
+.ex{cursor:pointer}
+img.fig{object-fit:contain;background:#070d16}
+div.fig.wait,button.fig.wait{display:grid;place-items:center;color:var(--muted);font-size:13px;padding:16px;font-family:inherit}
+.player{text-align:center;padding:14px}.player .time{line-height:1.1}.player h2{font-size:18px}.player .fig{max-height:34vh;object-fit:contain}
+.player .time{font-size:54px;line-height:1.3;color:var(--gold-l);direction:ltr;font-weight:700}
+.player h2{margin:6px 0}.player p{color:var(--muted);line-height:2}
+.player .row2{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}
+#coach:has(.player) .phead{display:none}
 </style>
 </head>
 <body>
@@ -609,6 +629,7 @@ body:before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;bac
 <section class="page" id="club">
   <div class="phead"><span>THE CLUB</span><h1>باشگاه RIVA</h1><p>تمرین‌های ذهن، بدن، یادگیری و آرامش</p></div>
   <div class="hero card"><div class="date">امتیاز امروز</div><div class="big"><span id="clubXp">۰</span> XP</div><p>نسخه قوی‌تر تو، از همین‌جا شروع می‌شه.</p></div>
+  <button class="card coachcard" onclick="showPage('coach')"><span class="flame">💪</span><span><b>مربی اندام</b><small>برنامه‌ی ورزش خونگی، حرکت به حرکت با تایمر</small></span><em></em></button>
   <div class="section"><h2>تمرین‌های روزانه</h2></div>
   <button class="ghost wide" onclick="openModal('breathBox')" style="margin-bottom:10px">تمرین تنفس متحرک</button>
   <div id="clubList"></div>
@@ -703,11 +724,16 @@ body:before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;bac
   <div class="card pad"><div class="chart" id="moodWeek"></div></div>
 </section>
 
+<section class="page" id="coach">
+  <div class="phead"><span>COACH</span><h1>مربی اندام</h1><p>بدون وسیله، تو خونه، کنار خودت.</p></div>
+  <div id="coachBody"></div>
+</section>
+
 <section class="page" id="profile">
   <div class="phead"><span>MY SPACE</span><h1>پروفایل من</h1></div>
   <div class="hero card" style="text-align:center"><div class="avatar"><span id="initial">R</span></div><h2 id="profileName" style="margin:0 0 6px">دوست RIVA</h2><span class="badge">سطح <span id="profileLevel">۱</span></span><p style="margin-top:10px" id="since">سفر رشد شخصی تو از اینجا شروع شده.</p><button class="ghost" onclick="openAccount(true)" style="margin-top:8px">ویرایش اسم</button></div>
   <div class="section"><h2>اشتراک من</h2></div>
-  <div class="card pad plan"><b id="planState"></b><p class="muted" id="planSub"></p><div class="plans"></div></div>
+  <div class="card pad plan"><b id="planState"></b><p class="muted" id="planSub"></p><div class="plans"></div><p class="muted linkstate" style="font-size:12px;margin:10px 0">در حال بررسی اتصال…</p><button class="ghost wide" onclick="recheck()">🔄 بررسی دوباره‌ی اشتراک</button></div>
   <button class="ghost wide" style="margin-top:10px" onclick="openBot('support')">💬 ارتباط با پشتیبانی</button>
   <div class="section"><h2>پشتیبان‌گیری</h2></div>
   <div class="card pad"><p class="muted">متن پشتیبان رو کپی کن و توی Saved Messages نگه دار. برای بازیابی همین‌جا پیستش کن.</p><textarea class="field" id="backupText" rows="3" aria-label="متن پشتیبان"></textarea><div class="actions"><button class="primary" onclick="makeBackup()">کپی پشتیبان</button><button class="ghost" onclick="restore(this)">بازیابی</button></div></div>
@@ -716,7 +742,7 @@ body:before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;bac
     <div class="item"><div class="itemmain"><b>حالت سبک</b><small>اگه صفحه کند شد روشنش کن</small></div><button class="ghost" id="liteBtn" onclick="toggleLite()">روشن کن</button></div>
     <div class="item"><div class="itemmain"><b>تم ظاهری</b><small>تیره یا روشن</small></div><button class="ghost" onclick="toggleTheme()">تغییر تم</button></div>
     <div class="item"><div class="itemmain"><b>حریم خصوصی</b><small>اطلاعات شخصی فقط برای حساب خودت</small></div></div>
-    <div class="item"><div class="itemmain"><b>نسخه برنامه</b><small>RIVA 4.5</small></div></div>
+    <div class="item"><div class="itemmain"><b>نسخه برنامه</b><small>RIVA 4.9</small></div></div>
   </div>
 </section>
 </div>
@@ -1393,7 +1419,10 @@ showPage=id=>{baseShow(id);cancelAnimationFrame(raf);if(id==='planet')raf=reques
 </script>
 <script>
 /* ===== اشتراک Pro ===== */
-const API=String(window.RIVA_API||'').replace(/\/+$/,'');
+const apiFromBot=new URLSearchParams(location.search).get('api')||'';
+const API=String(window.RIVA_API||(/^https:\/\/[a-z0-9.-]+\.workers\.dev$/i.test(apiFromBot)?apiFromBot:'')).trim().replace(/\/+$/,'');
+let linkState='در حال بررسی اتصال…';
+function showLink(t){linkState=t;document.querySelectorAll('.linkstate').forEach(e=>e.textContent=t)}
 const PRO_KEY='riva_pro:'+(tg?.initDataUnsafe?.user?.id||0);
 let proUntil=Number(store.get(PRO_KEY))||0,botUser='',plans={m1:{title:'۱ ماهه',price:99000}};
 /* فقط برای تست روی گوشی خودت: http://127.0.0.1:8000/?pro=1 */
@@ -1408,9 +1437,13 @@ async function server(path,body={}){
   }finally{clearTimeout(t)}
 }
 async function refreshPro(){
-  if(!API||!tg?.initData)return false;
-  try{const d=await server('/api/me');proUntil=d.pro;botUser=d.bot;plans=d.plans;store.set(PRO_KEY,String(proUntil));render();return true}catch(e){return false}
+  if(!API){showLink('❌ آدرس سرور تنظیم نشده');return false}
+  if(!tg?.initData){showLink('❌ برنامه رو از دکمه‌ی داخل بات باز کن');return false}
+  showLink('در حال بررسی اتصال…');
+  try{const d=await server('/api/me');proUntil=Number(d.pro)||0;botUser=d.bot;plans=d.plans;store.set(PRO_KEY,String(proUntil));showLink(isPro()?'✅ متصل؛ اشتراک فعاله':'✅ متصل؛ برای این حساب هنوز Pro ثبت نشده');render();return true}
+  catch(e){showLink(e.message==='401'?'❌ توکن بات تو Worker درست نیست':'❌ به سرور وصل نشد؛ اینترنت یا آدرس سرور رو بررسی کن');return false}
 }
+async function recheck(){const ok=await refreshPro();toast(ok?(isPro()?'اکانت Pro فعال شد 💎':'هنوز Pro ثبت نشده'):linkState)}
 const gate=()=>{if(isPro())return true;openModal('proBox');return false};
 function buy(){closeModal('proBox');openBot('pro')}
 function openBot(start){
@@ -1528,6 +1561,111 @@ const renderNoMot=render;
 render=()=>{renderNoMot();renderMotivation()};
 $('quoteText').textContent=QUOTES[quoteI];
 renderMotivation();
+</script>
+
+<script>
+/* ===== مربی اندام ===== */
+/* ===== کلیپ حرکت‌ها (فایل جدا، فقط وقتی مربی باز می‌شه لود می‌شه) ===== */
+let movesState=0;
+function loadMoves(){
+  if(window.RIVA_MOVES||movesState===1)return;movesState=1;
+  const e=document.createElement('script');e.src='moves.js?v=49';
+  e.onload=()=>{movesState=2;gym?paintGym():renderCoach()};
+  e.onerror=()=>{movesState=3;e.remove();gym?paintGym():renderCoach()};
+  document.head.appendChild(e);
+}
+function retryMoves(){movesState=0;loadMoves();gym?paintGym():renderCoach()}
+function figHTML(m){
+  const c=window.RIVA_MOVES&&RIVA_MOVES[m];
+  if(c)return `<img id="fig" class="fig" alt="" src="${c[gym&&gym.paused?1:0]}">`;
+  return movesState===3?`<button id="fig" class="fig wait" onclick="retryMoves()">فیلم‌ها بارگذاری نشد. برای تلاش دوباره لمس کن</button>`:`<div id="fig" class="fig wait">در حال بارگذاری فیلم…</div>`;
+}
+let demo=null;
+function showMove(m){demo=m;haptic();renderCoach();$('fig').scrollIntoView({block:'center',behavior:'smooth'})}
+const MOVES={
+ jack:['پروانه','همزمان پاها رو باز کن و دست‌ها رو بالای سر ببر. نرم روی پنجه فرود بیا.'],
+ march:['درجا زدن زانو بلند','کمر صاف، زانوها رو تا حد راحتی بالا بیار.'],
+ squat:['اسکوات','پاها به عرض شانه، باسن رو عقب بده و بشین. زانو هم‌جهت پنجه.'],
+ lunge:['لانج','یک قدم بلند جلو برو و زانوی عقب رو نزدیک زمین ببر. پاها رو عوض کن.'],
+ bridge:['پل باسن','به پشت بخواب، زانو خم، لگن رو بالا ببر و بالا باسن رو سفت کن.'],
+ calf:['ساق ایستاده','روی پنجه بالا برو و آروم پایین بیا. اگه لازمه دیوار رو بگیر.'],
+ push:['شنا','بدن از سر تا پا یک خط. اگه سخته زانوها رو بذار زمین.'],
+ wall:['شنا روی دیوار','دست‌ها روی دیوار، بدن صاف، سینه رو به دیوار نزدیک کن.'],
+ dips:['پشت بازو با صندلی','صندلی محکم و چسبیده به دیوار. آرنج‌ها رو عقب خم کن.'],
+ circ:['چرخش دست','دست‌ها کشیده، دایره‌های کوچیک و کنترل‌شده بزن.'],
+ plank:['پلانک','روی ساعد، شکم سفت، کمر نه گود نه بالا. نفس رو حبس نکن.'],
+ bug:['سوسک مرده','به پشت، دست و پای مخالف رو آروم دور کن. کمر چسبیده به زمین.'],
+ crunch:['کرانچ','دست کنار سر، فقط شانه‌ها رو از زمین بلند کن. گردن رو نکش.'],
+ side:['پلانک پهلو','روی یک ساعد، لگن بالا. وسط زمان طرف رو عوض کن.'],
+ mount:['کوهنورد','حالت شنا، زانوها رو یکی‌یکی به سمت سینه بیار.'],
+ bird:['پرنده و سگ','چهار دست و پا، دست و پای مخالف رو صاف کن و نگه دار.'],
+ super:['سوپرمن','روی شکم، سینه و پاها رو کمی از زمین بلند کن.'],
+ cat:['گربه و گاو','چهار دست و پا، آروم کمر رو گرد و بعد گود کن.'],
+ angel:['فرشته‌ی دیواری','پشت به دیوار، دست‌ها رو روی دیوار بالا و پایین ببر.'],
+ stretch:['کشش سینه','ساعد رو به چارچوب در تکیه بده و آروم بچرخ. فشار زیاد نده.']};
+const PLANS_FIT={
+ full:['کل بدن',['jack','squat','wall','bridge','plank','march']],
+ core:['شکم و پهلو',['march','bug','crunch','side','plank','mount']],
+ chest:['سینه و دست',['circ','wall','push','dips','plank','stretch']],
+ legs:['پا و باسن',['march','squat','lunge','bridge','calf','squat']],
+ back:['قامت و کمر',['cat','bird','super','angel','bridge','stretch']],
+ cardio:['پرتحرک',['march','jack','squat','mount','jack','march']]};
+const LEVELS=[['تازه‌کار',30,20,2],['متوسط',40,20,3],['حرفه‌ای',45,15,4]];
+const COACH_TITLE='تمرین با مربی';
+let fit={p:'full',l:0},gym=null,runT;
+try{const v=JSON.parse(store.get('riva_fit')||'');if(PLANS_FIT[v.p]&&LEVELS[v.l])fit=v}catch(e){}
+function pickFit(k,v){if(k==='p'&&v!=='full'&&!gate())return;fit[k]=v;store.set('riva_fit',JSON.stringify(fit));haptic();renderCoach()}
+function coachWeek(){return[0,1,2,3,4,5,6].filter(b=>dayData(day(b)).club.includes(COACH_TITLE)).length}
+function renderCoach(){
+  if(gym)return paintRun();
+  if(fit.p!=='full'&&!isPro())fit.p='full';
+  const [,work,rest,rounds]=LEVELS[fit.l],[name,list]=PLANS_FIT[fit.p],min=Math.round(list.length*rounds*(work+rest)/60);
+  $('coachBody').innerHTML=`<div class="card pad"><b>کدوم بخش؟</b><div class="chips" style="margin-top:10px">${Object.entries(PLANS_FIT).map(([k,v])=>`<button class="${k===fit.p?'sel':''}" onclick="pickFit('p','${k}')">${k!=='full'&&!isPro()?'🔒 ':''}${v[0]}</button>`).join('')}</div>
+  <b style="display:block;margin-top:16px">سطحت؟</b><div class="chips" style="margin-top:10px">${LEVELS.map((v,i)=>`<button class="${i===fit.l?'sel':''}" onclick="pickFit('l',${i})">${v[0]}</button>`).join('')}</div></div>
+  <div class="section"><h2>برنامه‌ی ${name}</h2></div>
+  <div class="card pad"><p class="muted" style="margin-top:0">${fa(rounds)} دور · هر حرکت ${fa(work)} ثانیه · استراحت ${fa(rest)} ثانیه · حدود ${fa(min)} دقیقه</p>
+  ${figHTML(list.includes(demo)?demo:list[0])}
+  <p class="figname">${MOVES[list.includes(demo)?demo:list[0]][0]} <small>· برای دیدن هر حرکت روش بزن</small></p>
+  ${list.map((m,i)=>`<div class="ex" onclick="showMove('${m}')"><i>${fa(i+1)}</i><div><b>${MOVES[m][0]}</b><small>${MOVES[m][1]}</small></div></div>`).join('')}
+  <button class="primary wide" onclick="startRun()">شروع تمرین</button></div>
+  <div class="card pad" style="margin-top:12px"><b>این هفته ${fa(coachWeek())} روز تمرین کردی 💪</b><p class="muted">هدف خوب: سه روز در هفته، با یک روز استراحت بینشون.</p><p class="muted" style="margin-bottom:0">قبلش چند دقیقه بدنت رو گرم کن. اگه درد، سرگیجه یا تنگی نفس داشتی همون لحظه قطع کن. اگه بیماری یا آسیب‌دیدگی داری اول با پزشک مشورت کن.</p></div>`;
+}
+function startRun(){
+  const [,work,rest,rounds]=LEVELS[fit.l],list=PLANS_FIT[fit.p][1],steps=[{rest:1,sec:10,m:list[0]}];
+  for(let r=0;r<rounds;r++)list.forEach((m,i)=>{steps.push({sec:work,m,r});const n=list[i+1]||(r+1<rounds?list[0]:null);if(n)steps.push({rest:1,sec:rest,m:n,r})});
+  gym={steps,i:0,rounds,left:0,paused:0};goStep(0);scrollTo(0,0);clearInterval(runT);runT=setInterval(tickRun,250);
+}
+function goStep(i){
+  if(i>=gym.steps.length)return finishRun();
+  gym.i=i;gym.end=Date.now()+gym.steps[i].sec*1000;gym.paused=0;haptic('success');paintRun();
+}
+function tickRun(){
+  if(!gym||gym.paused)return;
+  const left=Math.max(0,Math.ceil((gym.end-Date.now())/1000));
+  if(!left)return goStep(gym.i+1);
+  const e=$('runTime');if(e)e.textContent=left;
+}
+function pauseRun(){if(gym.paused){gym.end=Date.now()+gym.paused;gym.paused=0}else gym.paused=gym.end-Date.now();paintRun()}
+function stopRun(){clearInterval(runT);gym=null;renderCoach()}
+function paintRun(){
+  const st=gym.steps[gym.i],m=MOVES[st.m],left=Math.ceil((gym.paused||gym.end-Date.now())/1000);
+  $('coachBody').innerHTML=`<div class="card player"><span class="badge">${st.rest?(gym.i?'استراحت':'آماده شو'):'دور '+fa(st.r+1)+' از '+fa(gym.rounds)}</span><div class="time" id="runTime">${left}</div>${figHTML(st.m)}<h2>${st.rest?'بعدی: ':''}${m[0]}</h2><div class="bar"><i style="width:${gym.i/gym.steps.length*100}%"></i></div>
+  <div class="row2"><button class="primary" onclick="pauseRun()">${gym.paused?'ادامه':'توقف'}</button><button class="ghost" onclick="goStep(gym.i+1)">بعدی</button></div><button class="ghost wide" style="margin-top:8px" onclick="stopRun()">پایان تمرین</button><p>${m[1]}</p></div>`;
+}
+function finishRun(){
+  clearInterval(runT);gym=null;
+  const first=!dayData().club.includes(COACH_TITLE);
+  act(async()=>{
+    if(!first)return;
+    await saveDay({club:[...dayData().club,COACH_TITLE]});await addXp(30);
+    if(stats.chLast!==day()){const n=stats.chLast===day(1)?stats.chRun+1:1,week=n%7===0;await saveStats({chLast:day(),chRun:n,weeks:stats.weeks+(week?1:0)});if(week)await addXp(100)}
+  },first?'دمت گرم! تمرین تموم شد، ۳۰ امتیاز گرفتی 💪':'دمت گرم! تمرین تموم شد 💪');
+}
+const showNoCoach=showPage;
+showPage=id=>{if(id!=='coach'&&gym){clearInterval(runT);gym=null}showNoCoach(id);if(id==='coach'){loadMoves();renderCoach()}};
+const renderNoCoach=render;
+render=()=>{renderNoCoach();if(!gym)renderCoach()};
+renderCoach();
 </script>
 </body>
 </html>
